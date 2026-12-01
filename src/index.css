@@ -150,6 +150,15 @@ main,
 .scene-layer canvas {
   display: block;
 }
+/* Scene mounts after the hero entrance; fade it in instead of popping. */
+.motion-on .scene-layer canvas {
+  animation: scene-in 0.9s ease-out both;
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
 .scene-atmosphere {
   position: absolute;
   inset: 0;

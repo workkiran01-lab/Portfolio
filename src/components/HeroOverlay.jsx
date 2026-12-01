@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { useMotionSettings } from './MotionSettings'
 import Icon from './Icon'
 
@@ -16,39 +16,28 @@ const REVEAL_DURATION = 0.85
 const REVEAL_FAILSAFE_MS = 1200
 
 function useHeroReveal(enabled) {
-  const done = useRef(!enabled)
-  const [active, setActive] = useState(enabled)
-  const clipPath = useMotionValue(enabled ? MASK_LINE : 'none')
-
+  const [done, setDone] = useState(!enabled)
   useEffect(() => {
-    if (done.current) return
-    let cancelled = false
-    const finish = () => {
-      if (cancelled || done.current) return
-      done.current = true
-      clipPath.jump('none') // drop the clip entirely so nothing stays clipped
-      setActive(false)
-    }
-    // Motion paused or reduced motion turned on (even mid-reveal): open instantly.
-    if (!enabled) {
-      finish()
-      return
-    }
-    const controls = animate(clipPath, [MASK_LINE, MASK_SLIT, MASK_OPEN], {
-      duration: REVEAL_DURATION,
-      times: [0, 0.4, 1],
-      ease: [ease, ease]
-    })
-    controls.then(finish)
-    const failsafe = setTimeout(finish, REVEAL_FAILSAFE_MS)
-    return () => {
-      cancelled = true
-      controls.stop()
-      clearTimeout(failsafe)
-    }
-  }, [enabled, clipPath])
-
-  return { clipPath, active: active && enabled }
+    if (done) return
+    const failsafe = setTimeout(() => setDone(true), REVEAL_FAILSAFE_MS)
+    return () => clearTimeout(failsafe)
+  }, [done])
+  const revealing = enabled && !done
+  // clipPath set via the `animate` prop (not a standalone motion value) so Framer
+  // runs it as a native WAAPI animation off the JS frame loop. A JS-driven clip
+  // repaints every frame on the main thread while the 3D scene chunk is loading.
+  const props = {
+    initial: revealing ? { clipPath: MASK_LINE } : false,
+    animate: revealing
+      ? {
+          clipPath: [MASK_LINE, MASK_SLIT, MASK_OPEN],
+          transition: { duration: REVEAL_DURATION, times: [0, 0.4, 1], ease: [ease, ease] }
+        }
+      : { clipPath: 'none', transition: { duration: 0 } },
+    // Drop the clip entirely afterwards so nothing stays clipped or promoted.
+    onAnimationComplete: () => setDone(true)
+  }
+  return { props, revealing }
 }
 function NameLine({ text, offset = 0, outline = false }) {
   const { enabled } = useMotionSettings()
@@ -89,9 +78,9 @@ export default function HeroOverlay() {
       ref={ref}
       className="hero"
       aria-labelledby="hero-title"
-      style={{ clipPath: reveal.clipPath }}
+      {...reveal.props}
     >
-      {reveal.active && (
+      {reveal.revealing && (
         <motion.span
           className="hero-reveal-line"
           aria-hidden="true"
