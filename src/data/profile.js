@@ -25,13 +25,13 @@ export const journey = [
   },
   {
     date: 'SPRING 2026',
-    title: 'Data Management Project',
+    title: 'Data Management Project Lead',
     organization: 'International Student Program · Cypress College',
     description:
-      'Organizing and maintaining student records and program data for the international student office.'
+      'Led the move of 500+ international student records into OnBase and standardized how the office keeps and finds them.'
   },
   {
-    date: 'STARTED SUMMER 2025',
+    date: 'SUMMER 2025 — SUMMER 2026',
     title: 'Student Service Assistant',
     organization: 'International Student Program · Cypress College',
     description:
