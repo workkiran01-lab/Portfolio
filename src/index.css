@@ -290,6 +290,18 @@ main,
 .hero-inner {
   position: relative;
 }
+.hero-reveal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan) 20%, var(--cyan) 80%, transparent);
+  box-shadow: 0 0 18px var(--cyan);
+  transform-origin: center;
+  pointer-events: none;
+  z-index: 2;
+}
 .hero-topline {
   display: flex;
   align-items: center;
